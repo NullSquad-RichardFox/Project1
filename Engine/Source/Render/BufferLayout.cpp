@@ -1,8 +1,7 @@
 #include "pch.h"
-#include "Buffer.h"
+#include "BufferLayout.h"
 
-#include "Glad/glad.h"
-#include "GLFW/glfw3.h"
+#include "glad/glad.h"
 
 
 uint32 Utils::GetShaderDataTypeSize(EShaderDataType type)
@@ -74,56 +73,15 @@ GLenum Utils::GetShaderDataTypeToOpenGLBaseType(EShaderDataType type)
 	return 0;
 }
 
-VertexBuffer::VertexBuffer(uint32 size)
+void FBufferLayout::CalculateOffsetAndStride()
 {
-	glCreateBuffers(1, &BufferID);
-	glBindBuffer(GL_ARRAY_BUFFER, BufferID);
-	glBufferData(GL_ARRAY_BUFFER, size, nullptr, GL_DYNAMIC_DRAW);
-}
+	uint32 offset = 0;
+	for (auto& element : Elements)
+	{
+		element.Offset = offset;
+		offset += element.Size;
+		Stride += element.Size;
 
-VertexBuffer::VertexBuffer(float* vertices, uint32 size)
-{
-	glCreateBuffers(1, &BufferID);
-	glBindBuffer(GL_ARRAY_BUFFER, BufferID);
-	glBufferData(GL_ARRAY_BUFFER, size, vertices, GL_STATIC_DRAW);
-}
-
-VertexBuffer::~VertexBuffer()
-{
-	glDeleteBuffers(1, &BufferID);
-}
-
-void VertexBuffer::Bind()
-{
-	glBindBuffer(GL_ARRAY_BUFFER, BufferID);
-}
-
-void VertexBuffer::Unbind()
-{
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
-}
-
-//------- Index Buffer -------
-
-IndexBuffer::IndexBuffer(uint32* indices, uint32 count)
-	:Count(count)
-{
-	glCreateBuffers(1, &BufferID);
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, BufferID);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, count * sizeof(uint32), indices, GL_STATIC_DRAW);
-}
-
-IndexBuffer::~IndexBuffer()
-{
-	glDeleteBuffers(1, &BufferID);
-}
-
-void IndexBuffer::Bind()
-{
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, BufferID);
-}
-
-void IndexBuffer::Unbind()
-{
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+		Size += Utils::GetShaderDataTypeComponentCount(element.Type);
+	}
 }

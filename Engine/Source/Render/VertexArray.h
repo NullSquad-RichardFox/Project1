@@ -1,7 +1,8 @@
 #pragma once
 
-#include "Buffer.h"
 
+class IndexBuffer;
+class VertexBuffer;
 
 class VertexArray
 {

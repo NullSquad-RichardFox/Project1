@@ -4,7 +4,6 @@
 class Texture;
 class Shader;
 class Camera;
-struct FBufferLayout;
 
 class SlateRenderer
 {
@@ -28,7 +27,6 @@ private:
 
 	std::shared_ptr<Shader> BoxShader;
 	std::shared_ptr<Camera> SlateCamera;
-	std::shared_ptr<FBufferLayout> BufferLayout;
 
 	std::vector<float> BoxVertices;
 	uint32 MaxTextureCount;

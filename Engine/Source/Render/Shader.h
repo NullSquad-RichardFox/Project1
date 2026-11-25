@@ -1,18 +1,22 @@
 #pragma once
 
+#include "BufferLayout.h"
+
 
 typedef uint32 GLuint;
 
 class Shader
 {
 public:
-	Shader(const std::filesystem::path& shaderPath);
-	explicit Shader(const std::string& shaderSrc);
-	Shader(const std::string& vertexSrc, const std::string& fragmentSrc);
+	Shader(const std::filesystem::path& shaderPath, const FBufferLayout& bufferLayout);
+	explicit Shader(const std::string& shaderSrc, const FBufferLayout& bufferLayout);
+	Shader(const std::string& vertexSrc, const std::string& fragmentSrc, const FBufferLayout& bufferLayout);
 	~Shader();
 
 	void Bind() const;
 	void Unbind() const;
+
+	inline const FBufferLayout& GetBufferLayout() const { return BufferLayout; }
 
 	void SetBool(const std::string& name, bool value) const;
 	void SetInt(const std::string& name, int32 value) const;
@@ -27,4 +31,5 @@ private:
 	void CreateProgram(const char* vertexSrc, const char* fragmentSrc);
 
 	uint32 ShaderID;
+	FBufferLayout BufferLayout;
 };

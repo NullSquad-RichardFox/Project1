@@ -5,7 +5,8 @@
 #include "glm/gtc/type_ptr.hpp"
 
 
-Shader::Shader(const std::filesystem::path& shaderPath)
+Shader::Shader(const std::filesystem::path& shaderPath, const FBufferLayout& bufferLayout)
+	:BufferLayout(bufferLayout)
 {
 	std::string src = ReadFile(shaderPath);
 	std::unordered_map<GLuint, std::string> shaderData = ParseShader(src);
@@ -13,14 +14,16 @@ Shader::Shader(const std::filesystem::path& shaderPath)
 	CreateProgram(shaderData[GL_VERTEX_SHADER].c_str(), shaderData[GL_FRAGMENT_SHADER].c_str());
 }
 
-Shader::Shader(const std::string& shaderSrc)
+Shader::Shader(const std::string& shaderSrc, const FBufferLayout& bufferLayout)
+	:BufferLayout(bufferLayout)
 {
 	std::unordered_map<GLuint, std::string> shaderData = ParseShader(shaderSrc);
 	
 	CreateProgram(shaderData[GL_VERTEX_SHADER].c_str(), shaderData[GL_FRAGMENT_SHADER].c_str());
 }
 
-Shader::Shader(const std::string& vertexSrc, const std::string& fragmentSrc)
+Shader::Shader(const std::string& vertexSrc, const std::string& fragmentSrc, const FBufferLayout& bufferLayout)
+	:BufferLayout(bufferLayout)
 {
 	CreateProgram(vertexSrc.c_str(), fragmentSrc.c_str());
 }

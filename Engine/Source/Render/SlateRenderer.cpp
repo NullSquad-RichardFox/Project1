@@ -4,15 +4,14 @@
 #include "Texture.h"
 #include "Shader.h"
 #include "VertexArray.h"
+#include "IndexBuffer.h"
+#include "VertexBuffer.h"
 #include "RenderCommand.h"
 
 
 SlateRenderer::SlateRenderer()
 {
 	SlateCamera = std::make_shared<Camera>(1920.f / 1080.f, 1.0f, ECameraMode::Orthographic);
-	BoxShader = std::make_shared<Shader>(std::string(
-#include "../Assets/Shaders/box.glsl"
-	));
 
 	FBufferLayout bufferLayout = {
 		{ EShaderDataType::Float3, "aPosition" },
@@ -20,8 +19,10 @@ SlateRenderer::SlateRenderer()
 		{ EShaderDataType::Float4, "aColor" },
 		{ EShaderDataType::Float, "aTexID" }
 	};
-
-	BufferLayout = std::make_shared<FBufferLayout>(bufferLayout);
+	
+	BoxShader = std::make_shared<Shader>(std::string(
+#include "../Assets/Shaders/box.glsl"
+	), bufferLayout);
 
 	CurrentTextureIndex = 0;
 	MaxTextureCount = 32;
@@ -135,10 +136,10 @@ void SlateRenderer::RenderBox_Int(glm::vec2 position, glm::vec2 size, float zOrd
 
 void SlateRenderer::Flush_Int()
 {
-	int32 vertexCount = (uint32)BoxVertices.size() / BufferLayout->GetSize();
-	ASSERT((BoxVertices.size() % BufferLayout->GetSize()) == 0, "Box vertex data does not match up to current buffer layout!");
+	uint32 vertexCount = (uint32)BoxVertices.size() / BoxShader->GetBufferLayout().GetSize();
+	ASSERT((BoxVertices.size() % BoxShader->GetBufferLayout().GetSize()) == 0, "Box vertex data does not match up to current buffer layout!");
 
-	int32 quadCount = vertexCount / 4;
+	uint32 quadCount = vertexCount / 4;
 	ASSERT((vertexCount % 4) == 0, "Not enough vertices to make full quads!");
 
 	std::vector<uint32> indices;
@@ -156,7 +157,7 @@ void SlateRenderer::Flush_Int()
 	std::shared_ptr<VertexBuffer> vBuffer = std::make_shared<VertexBuffer>(BoxVertices.data(), (uint32)sizeof(float) * (uint32)BoxVertices.size());
 	std::shared_ptr<IndexBuffer> iBuffer = std::make_shared<IndexBuffer>(indices.data(), (uint32)indices.size());
 
-	vBuffer->SetLayout(*BufferLayout);
+	vBuffer->SetLayout(BoxShader->GetBufferLayout());
 
 	vArray->AddVertexBuffer(vBuffer);
 	vArray->SetIndexBuffer(iBuffer);

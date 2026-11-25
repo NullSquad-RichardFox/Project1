@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "VertexArray.h"
+#include "VertexBuffer.h"
+#include "IndexBuffer.h"
 
 #include "glad/glad.h"
 #include "GLFW/glfw3.h"
