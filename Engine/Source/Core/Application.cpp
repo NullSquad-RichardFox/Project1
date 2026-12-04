@@ -39,7 +39,7 @@ void Application::Shutdown()
 
 void Application::Run()
 {
-	while (true)
+	while (!MainWindow->ShouldWindowClose())
 	{
 		float deltaTime = Time::OnUpdate();
 

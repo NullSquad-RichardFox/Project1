@@ -12,6 +12,8 @@ public:
 	void Run();
 	void Shutdown();
 
+	inline static const std::shared_ptr<Window>& GetWindow() { return sAppInstance->MainWindow; }
+
 private:
 	inline static Application* sAppInstance = nullptr;
 
